@@ -24,6 +24,7 @@ const auth = h(async (req, res, next) => {
 });
 
 // ---- Auth ----
+const limiter = rate({ windowMs: 15 * 60 * 1000, max: 50, message: { message: 'Too many attempts, try again later' } });
 app.post('/api/auth/register', limiter, h(async (req, res) => {
   const { name, email, password } = req.body;
   const cleanEmail = String(email || '').trim().toLowerCase();
@@ -43,7 +44,6 @@ app.post('/api/auth/login', limiter, h(async (req, res) => {
   res.json({ token: sign(u), user: { id: u._id, name: u.name, email: u.email } });
 }));
 
-app.get('/api/auth/me', auth, h(async (req, res) => res.json(await User.findById(req.user.id))));
 
 // ---- Generic user-scoped CRUD with search, filters, date range, pagination ----
 const upload = multer({

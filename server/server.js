@@ -24,18 +24,25 @@ const auth = h(async (req, res, next) => {
 });
 
 // ---- Auth ----
-const limiter = rate({ windowMs: 15 * 60 * 1000, max: 50, message: { message: 'Too many attempts, try again later' } });
 app.post('/api/auth/register', limiter, h(async (req, res) => {
   const { name, email, password } = req.body;
-  if (!name?.trim() || !/^\S+@\S+\.\S+$/.test(email || '') || (password || '').length < 6) return res.status(400).json({ message: 'Enter a name, a valid email and a password of at least 6 characters' });
-  const u = await User.create({ name, email, password: await bcrypt.hash(password, 12) });
+  const cleanEmail = String(email || '').trim().toLowerCase();
+  if (!name?.trim() || !/^\S+@\S+\.\S+$/.test(cleanEmail) || (password || '').length < 6) {
+    return res.status(400).json({ message: 'Enter a name, a valid email and a password of at least 6 characters' });
+  }
+  const u = await User.create({ name: name.trim(), email: cleanEmail, password: await bcrypt.hash(password, 12) });
   res.status(201).json({ token: sign(u), user: { id: u._id, name: u.name, email: u.email } });
 }));
+
 app.post('/api/auth/login', limiter, h(async (req, res) => {
-  const u = await User.findOne({ email: String(req.body.email || '').toLowerCase() }).select('+password');
-  if (!u || !(await bcrypt.compare(String(req.body.password || ''), u.password))) return res.status(401).json({ message: 'Incorrect email or password' });
+  const cleanEmail = String(req.body.email || '').trim().toLowerCase();
+  const u = await User.findOne({ email: cleanEmail }).select('+password');
+  if (!u || !(await bcrypt.compare(String(req.body.password || ''), u.password))) {
+    return res.status(401).json({ message: 'Incorrect email or password' });
+  }
   res.json({ token: sign(u), user: { id: u._id, name: u.name, email: u.email } });
 }));
+
 app.get('/api/auth/me', auth, h(async (req, res) => res.json(await User.findById(req.user.id))));
 
 // ---- Generic user-scoped CRUD with search, filters, date range, pagination ----

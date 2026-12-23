@@ -122,7 +122,10 @@ app.use('/api', (req, res) => res.status(404).json({ message: 'Not found' }));
 app.use((err, req, res, next) => {
   if (err.name === 'ValidationError') return res.status(400).json({ message: Object.values(err.errors).map(e => e.message).join(', ') });
   if (err.name === 'CastError') return res.status(400).json({ message: `Invalid value for ${err.path}` });
-  if (err.code === 11000) return res.status(409).json({ message: 'An account with this email already exists' });
+if (err.code === 11000) {
+  console.error('DUPLICATE KEY ERROR:', err.keyValue);
+  return res.status(409).json({ message: `Already exists: ${JSON.stringify(err.keyValue)}` });
+}
   if (err instanceof multer.MulterError || err.status === 400 || /Only JPG/.test(err.message)) return res.status(400).json({ message: err.message });
   console.error(err); res.status(500).json({ message: 'Something went wrong on the server' });
 });

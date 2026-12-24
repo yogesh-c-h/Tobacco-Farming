@@ -1,7 +1,177 @@
-@tailwind base;@tailwind components;@tailwind utilities;
+/*@tailwind base;@tailwind components;@tailwind utilities;
 @layer components{
 .inp{@apply w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-green-600 focus:outline-none focus:ring-2 focus:ring-green-200}
 .btn{@apply rounded-lg bg-green-700 px-4 py-2 text-sm font-medium text-white hover:bg-green-800 disabled:opacity-50}
 .btn2{@apply rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm hover:bg-gray-50 disabled:opacity-50}
 .card{@apply rounded-xl bg-white p-4 shadow-sm ring-1 ring-green-100}
 }
+*/
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    font-family: 'Poppins', sans-serif;
+    min-height: 100vh;
+    color: #0f291e;
+    /* Pure Bright Tobacco Farm Background - NO black overlay */
+    background:
+      linear-gradient(135deg, rgba(240, 253, 244, 0.45), rgba(224, 242, 254, 0.35)),
+      url('https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1920&q=80')
+        center/cover no-repeat fixed;
+    overflow-x: hidden;
+  }
+
+  /* Liquid Color Light Orbs floating behind the glass */
+  body::before,
+  body::after {
+    content: "";
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(80px);
+    z-index: -1;
+    opacity: 0.65;
+    animation: orbFloat 14s ease-in-out infinite alternate;
+  }
+
+  body::before {
+    width: 380px;
+    height: 380px;
+    background: radial-gradient(circle, #6ee7b7, transparent 70%);
+    top: -90px;
+    left: -60px;
+  }
+
+  body::after {
+    width: 420px;
+    height: 420px;
+    background: radial-gradient(circle, #7dd3fc, transparent 70%);
+    bottom: -100px;
+    right: -60px;
+    animation-delay: -5s;
+  }
+}
+
+@keyframes orbFloat {
+  0% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(50px, 35px) scale(1.12); }
+  100% { transform: translate(-30px, 60px) scale(0.95); }
+}
+
+@keyframes fadeSlide {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@layer components {
+  /* Pure Crystal Liquid Glass Card */
+  .liquid-glass {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.58) 0%,
+      rgba(255, 255, 255, 0.28) 100%
+    );
+    backdrop-filter: blur(26px) saturate(190%);
+    -webkit-backdrop-filter: blur(26px) saturate(190%);
+    border: 1px solid rgba(255, 255, 255, 0.75);
+    box-shadow:
+      0 14px 38px rgba(16, 60, 42, 0.12),
+      inset 0 1px 1px rgba(255, 255, 255, 0.95),
+      inset 0 -1px 2px rgba(255, 255, 255, 0.45);
+    animation: fadeSlide 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+
+  .card {
+    @apply liquid-glass rounded-[26px] p-5 transition-all duration-300;
+  }
+
+  .card:hover {
+    transform: translateY(-4px);
+    background: linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.72) 0%,
+      rgba(255, 255, 255, 0.38) 100%
+    );
+    box-shadow:
+      0 20px 45px rgba(16, 185, 129, 0.18),
+      inset 0 1px 2px rgba(255, 255, 255, 1);
+  }
+
+  /* Glossy Light Sweep on Hover */
+  .card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -120%;
+    width: 55%;
+    height: 100%;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgba(255, 255, 255, 0.55),
+      transparent
+    );
+    transform: skewX(-25deg);
+    transition: left 0.7s ease;
+    pointer-events: none;
+  }
+
+  .card:hover::before {
+    left: 160%;
+  }
+
+  /* Pure Glass Input */
+  .inp {
+    @apply w-full rounded-2xl px-4 py-2.5 text-sm text-emerald-950 placeholder-emerald-900/50 transition-all duration-300 focus:outline-none;
+    background: rgba(255, 255, 255, 0.55);
+    backdrop-filter: blur(14px);
+    border: 1px solid rgba(255, 255, 255, 0.8);
+    box-shadow: inset 0 2px 5px rgba(15, 41, 30, 0.06);
+  }
+
+  .inp:focus {
+    background: rgba(255, 255, 255, 0.85);
+    border-color: #10b981;
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
+  }
+
+  /* Primary Liquid Emerald Button */
+  .btn {
+    @apply rounded-2xl px-5 py-2.5 text-sm font-semibold text-white transition-all duration-300 active:scale-95 disabled:opacity-50;
+    background: linear-gradient(135deg, #10b981, #059669);
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    box-shadow:
+      0 8px 20px rgba(16, 185, 129, 0.35),
+      inset 0 1px 1px rgba(255, 255, 255, 0.65);
+  }
+
+  .btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 26px rgba(16, 185, 129, 0.45);
+  }
+
+  /* Clear Glass Button */
+  .btn2 {
+    @apply rounded-2xl px-5 py-2.5 text-sm font-medium text-emerald-950 transition-all duration-300 active:scale-95 disabled:opacity-50;
+    background: rgba(255, 255, 255, 0.55);
+    backdrop-filter: blur(14px);
+    border: 1px solid rgba(255, 255, 255, 0.85);
+  }
+
+  .btn2:hover {
+    background: rgba(255, 255, 255, 0.85);
+    transform: translateY(-2px);
+  }
+}
+
